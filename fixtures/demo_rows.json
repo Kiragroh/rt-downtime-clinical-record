@@ -1,0 +1,377 @@
+{
+ "_comment": "Wholly synthetic example (Supplement 2). Rows mimic the result columns of the SQL files in sql/. No real patient, person, department or system is represented.",
+ "snapshot": "2026-09-14T18:00:00",
+ "patients": {
+  "DEMO-BCM-001": {
+   "demographics": [
+    {
+     "PatientId": "DEMO-BCM-001",
+     "PatientLastName": "Beispiel",
+     "PatientFirstName": "Martin",
+     "PatientDateOfBirth": "1961-07-24",
+     "Sex": "Male",
+     "PatientLanguage": "German",
+     "PatientFullAddress": "1 Example Street, 00000 Exampletown",
+     "PatientHomePhone": "",
+     "PatientMobilePhone": "0000 000001",
+     "PatientEMailAddress": "martin.beispiel@example.invalid",
+     "InPatientFlag": 0,
+     "TreatingPhysician": "Dr Example A",
+     "ReferringPhysician": "Dr Example B",
+     "ReferringSpecialty": "Urology",
+     "ReferringPhone": "0000 000002",
+     "EmergencyContactName": "Anna Beispiel",
+     "EmergencyContactRelationship": "Spouse",
+     "EmergencyContactPhone": "0000 000003",
+     "PatientNotes": "No anticoagulant documented in the consultation record.",
+     "PatientComment": null,
+     "SmokingUseStatus": null,
+     "AlcoholUseStatus": null
+    }
+   ],
+   "status_flags": [],
+   "diagnoses": [
+    {
+     "DiagnosisCode": "C61",
+     "Diagnosis": "Prostate adenocarcinoma",
+     "Region": "Prostate",
+     "DxDate": "2026-07-10",
+     "TStage": "cT2b",
+     "NStage": "cN0",
+     "MStage": "cM0",
+     "HistologyCode": "8140/3",
+     "PathologyComments": "Gleason 4+3=7; grade group 3",
+     "Comments": "Initial PSA: 12.4 ng/mL"
+    }
+   ],
+   "prescriptions": [
+    {
+     "CourseId": "C1",
+     "DimPrescriptionID": 1,
+     "PrescriptionName": "RX_DEMO_01",
+     "Site": "Prostate",
+     "Revision": 1,
+     "Status": "Approved",
+     "NumberOfFractions": 20,
+     "Technique": "VMAT",
+     "ApprovedOn": "2026-09-02",
+     "ApprovedBy": "Dr Example A",
+     "AnatomyName": "PTV_DEMO",
+     "ItemType": "TOTAL DOSE",
+     "ItemValue": "6000",
+     "ItemValueUnit": "cGy"
+    },
+    {
+     "CourseId": "C1",
+     "DimPrescriptionID": 1,
+     "PrescriptionName": "RX_DEMO_01",
+     "Site": "Prostate",
+     "Revision": 1,
+     "Status": "Approved",
+     "NumberOfFractions": 20,
+     "Technique": "VMAT",
+     "ApprovedOn": "2026-09-02",
+     "ApprovedBy": "Dr Example A",
+     "AnatomyName": "PTV_DEMO",
+     "ItemType": "DOSE PER FRACTION",
+     "ItemValue": "300",
+     "ItemValueUnit": "cGy"
+    }
+   ],
+   "treatment_status": [
+    {
+     "CourseId": "C1",
+     "PlanSetupId": "P1_DEMO",
+     "PrimaryRefPointId": "REF_DEMO",
+     "NoFractionsPlanned": 20,
+     "NoFractionsTreated": 8,
+     "NoFractionsRemaining": 12,
+     "PrimaryRefPointPlanned": 60.0,
+     "PrimaryRefPointDelivered": 24.0,
+     "FirstDayOfTreatment": "2026-09-03",
+     "LastDayOfTreatment": "2026-09-14",
+     "RTTreatmentTechnique": "VMAT",
+     "SetupNote": "Supine; indexed knee and foot support. Daily image guidance per approved local workflow.",
+     "MachineId": "DEMO-LINAC-1"
+    }
+   ],
+   "activities": [
+    {
+     "DerivedAppointmentTaskDate": "2026-07-28",
+     "AppointmentDateTime": "2026-07-28 09:00",
+     "ActivityName": "Consultation - treatment decision / consent",
+     "ActivityCategory": "Physician",
+     "AppointmentStatus": "Completed",
+     "Staff": "Dr Example A",
+     "Location": "Outpatient clinic"
+    },
+    {
+     "DerivedAppointmentTaskDate": "2026-08-27",
+     "AppointmentDateTime": "2026-08-27 08:30",
+     "ActivityName": "Planning CT",
+     "ActivityCategory": "RTT",
+     "AppointmentStatus": "Completed",
+     "Staff": "RTT Example C",
+     "Location": "DEMO-CT-1"
+    },
+    {
+     "DerivedAppointmentTaskDate": "2026-09-02",
+     "AppointmentDateTime": "2026-09-02 11:00",
+     "ActivityName": "Plan approval P1_DEMO",
+     "ActivityCategory": "Physician",
+     "AppointmentStatus": "Completed",
+     "Staff": "Dr Example A",
+     "Location": null
+    },
+    {
+     "DerivedAppointmentTaskDate": "2026-09-02",
+     "AppointmentDateTime": "2026-09-02 14:00",
+     "ActivityName": "Pretreatment physics check",
+     "ActivityCategory": "Physics",
+     "AppointmentStatus": "Completed",
+     "Staff": "MPE Example D",
+     "Location": null
+    },
+    {
+     "DerivedAppointmentTaskDate": "2026-09-03",
+     "AppointmentDateTime": "2026-09-03 09:20",
+     "ActivityName": "Treatment fraction",
+     "ActivityCategory": "Treatment",
+     "AppointmentStatus": "Completed",
+     "Staff": "RTT team",
+     "Location": "DEMO-LINAC-1"
+    },
+    {
+     "DerivedAppointmentTaskDate": "2026-09-04",
+     "AppointmentDateTime": "2026-09-04 09:20",
+     "ActivityName": "Treatment fraction",
+     "ActivityCategory": "Treatment",
+     "AppointmentStatus": "Completed",
+     "Staff": "RTT team",
+     "Location": "DEMO-LINAC-1"
+    },
+    {
+     "DerivedAppointmentTaskDate": "2026-09-07",
+     "AppointmentDateTime": "2026-09-07 09:20",
+     "ActivityName": "Treatment fraction",
+     "ActivityCategory": "Treatment",
+     "AppointmentStatus": "Completed",
+     "Staff": "RTT team",
+     "Location": "DEMO-LINAC-1"
+    },
+    {
+     "DerivedAppointmentTaskDate": "2026-09-08",
+     "AppointmentDateTime": "2026-09-08 09:20",
+     "ActivityName": "Treatment fraction",
+     "ActivityCategory": "Treatment",
+     "AppointmentStatus": "Completed",
+     "Staff": "RTT team",
+     "Location": "DEMO-LINAC-1"
+    },
+    {
+     "DerivedAppointmentTaskDate": "2026-09-09",
+     "AppointmentDateTime": "2026-09-09 09:20",
+     "ActivityName": "Treatment fraction",
+     "ActivityCategory": "Treatment",
+     "AppointmentStatus": "Completed",
+     "Staff": "RTT team",
+     "Location": "DEMO-LINAC-1"
+    },
+    {
+     "DerivedAppointmentTaskDate": "2026-09-10",
+     "AppointmentDateTime": "2026-09-10 09:20",
+     "ActivityName": "Treatment fraction",
+     "ActivityCategory": "Treatment",
+     "AppointmentStatus": "Completed",
+     "Staff": "RTT team",
+     "Location": "DEMO-LINAC-1"
+    },
+    {
+     "DerivedAppointmentTaskDate": "2026-09-11",
+     "AppointmentDateTime": "2026-09-11 09:20",
+     "ActivityName": "Treatment fraction",
+     "ActivityCategory": "Treatment",
+     "AppointmentStatus": "Completed",
+     "Staff": "RTT team",
+     "Location": "DEMO-LINAC-1"
+    },
+    {
+     "DerivedAppointmentTaskDate": "2026-09-14",
+     "AppointmentDateTime": "2026-09-14 09:20",
+     "ActivityName": "Treatment fraction",
+     "ActivityCategory": "Treatment",
+     "AppointmentStatus": "Completed",
+     "Staff": "RTT team",
+     "Location": "DEMO-LINAC-1"
+    },
+    {
+     "DerivedAppointmentTaskDate": "2026-09-15",
+     "AppointmentDateTime": "2026-09-15 09:20",
+     "ActivityName": "Fraction 9 of 20",
+     "ActivityCategory": "Treatment",
+     "AppointmentStatus": "Open",
+     "Staff": "RTT team",
+     "Location": "DEMO-LINAC-1"
+    },
+    {
+     "DerivedAppointmentTaskDate": "2026-09-16",
+     "AppointmentDateTime": "2026-09-16 09:20",
+     "ActivityName": "Fraction 10 of 20",
+     "ActivityCategory": "Treatment",
+     "AppointmentStatus": "Open",
+     "Staff": "RTT team",
+     "Location": "DEMO-LINAC-1"
+    },
+    {
+     "DerivedAppointmentTaskDate": "2026-09-16",
+     "AppointmentDateTime": "2026-09-16 10:00",
+     "ActivityName": "On-treatment review",
+     "ActivityCategory": "Physician",
+     "AppointmentStatus": "Open",
+     "Staff": "Dr Example A",
+     "Location": "Outpatient clinic"
+    }
+   ],
+   "performance_status": [
+    {
+     "DimDateID_AssessmentDate": 20260728,
+     "ClassificationSchemeName": "ECOG",
+     "ClassificationValue": "0",
+     "PerformanceStatusDescription": "Fully active"
+    }
+   ],
+   "allergies": [
+    {
+     "AllergyDescription": "Penicillin",
+     "AllergyTypeDesc": "Drug",
+     "AllergicReaction": "rash",
+     "AllergySeverityDescripton": null,
+     "NoKnownAllergy": "N",
+     "DimDateID_AllergyStartedOn": 20260728
+    }
+   ],
+   "toxicity": [
+    {
+     "AssessmentDateTime": "2026-09-11 10:15",
+     "ToxicityAssessmentType": "CTCAE",
+     "ToxicityComponentName": "urinary frequency",
+     "ToxicityGrade": "1"
+    }
+   ],
+   "treatment_records": [
+    {
+     "TreatmentDate": "2026-09-03",
+     "PlanSetupId": "P1_DEMO",
+     "FractionNumber": 1
+    },
+    {
+     "TreatmentDate": "2026-09-04",
+     "PlanSetupId": "P1_DEMO",
+     "FractionNumber": 2
+    },
+    {
+     "TreatmentDate": "2026-09-07",
+     "PlanSetupId": "P1_DEMO",
+     "FractionNumber": 3
+    },
+    {
+     "TreatmentDate": "2026-09-08",
+     "PlanSetupId": "P1_DEMO",
+     "FractionNumber": 4
+    },
+    {
+     "TreatmentDate": "2026-09-09",
+     "PlanSetupId": "P1_DEMO",
+     "FractionNumber": 5
+    },
+    {
+     "TreatmentDate": "2026-09-10",
+     "PlanSetupId": "P1_DEMO",
+     "FractionNumber": 6
+    },
+    {
+     "TreatmentDate": "2026-09-11",
+     "PlanSetupId": "P1_DEMO",
+     "FractionNumber": 7
+    },
+    {
+     "TreatmentDate": "2026-09-14",
+     "PlanSetupId": "P1_DEMO",
+     "FractionNumber": 8
+    }
+   ],
+   "questionnaires": [
+    {
+     "QuestionnaireTitle": "Initial assessment",
+     "QuestionnaireDateTime": "2026-07-28 09:30",
+     "UserName": "Dr Example A",
+     "QuestionNumber": 1,
+     "QuestionText": "Previous radiotherapy",
+     "PatientResponse": null
+    },
+    {
+     "QuestionnaireTitle": "Initial assessment",
+     "QuestionnaireDateTime": "2026-07-28 09:30",
+     "UserName": "Dr Example A",
+     "QuestionNumber": 2,
+     "QuestionText": "Drug allergy",
+     "PatientResponse": "Penicillin; rash"
+    },
+    {
+     "QuestionnaireTitle": "On-treatment review",
+     "QuestionnaireDateTime": "2026-09-11 10:15",
+     "UserName": "Dr Example A",
+     "QuestionNumber": 1,
+     "QuestionText": "New urinary symptoms",
+     "PatientResponse": "Mild urinary frequency"
+    }
+   ],
+   "journal": [
+    {
+     "JournalTypeDescription": "Treatment review",
+     "JournalDate": "2026-09-11 10:30",
+     "ApprovedFlag": "Y",
+     "JournalRevisionNumber": 1,
+     "JournalValidEntryIndicator": "Y",
+     "Author": "Dr Example A",
+     "JournalText": "Mild urinary frequency. No treatment interruption or change to prescription recorded."
+    },
+    {
+     "JournalTypeDescription": "Consultation",
+     "JournalDate": "2026-07-28 10:00",
+     "ApprovedFlag": "Y",
+     "JournalRevisionNumber": 1,
+     "JournalValidEntryIndicator": "Y",
+     "Author": "Dr Example A",
+     "JournalText": "Definitive radiotherapy and short-course androgen-deprivation therapy agreed. Prior radiotherapy not documented."
+    }
+   ],
+   "local_items": [
+    {
+     "record": "Medication",
+     "value": "Amlodipine; hypertension. Listed at consultation.",
+     "date": "28 Jul 2026"
+    },
+    {
+     "record": "Oncological medication",
+     "value": "Goserelin, 3-month depot; androgen-deprivation therapy.",
+     "date": "Administered 03 Aug 2026"
+    }
+   ],
+   "document_index": [
+    {
+     "DocumentType": "Consultation letter",
+     "TemplateName": "DEMO_TEMPLATE_A",
+     "DocumentDate": "2026-07-28 12:00",
+     "ApprovalDate": "2026-07-29 08:00"
+    },
+    {
+     "DocumentType": "Plan report",
+     "TemplateName": "DEMO_TEMPLATE_B",
+     "DocumentDate": "2026-09-02 15:00",
+     "ApprovalDate": "2026-09-02 16:00"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the associated manuscript and this repository."
+title: "rt-downtime-clinical-record: illustrative read-only ARIA queries and FPDF renderer for a compact radiotherapy downtime record"
+type: software
+license: MIT
+version: 0.1.0
+date-released: 2027-01-01
+authors:
+  - name: "The authors of 'Radiotherapy continuity during system downtime: A practical first aid kit for departmental preparedness'"
+repository-code: "https://github.com/Kiragroh/rt-downtime-clinical-record"

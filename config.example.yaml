@@ -1,0 +1,129 @@
+# Example configuration for rt-downtime-clinical-record
+# -----------------------------------------------------------------------------
+# Copy this file to config.yaml (ignored by git) and adapt it to your site.
+# Every value below is a placeholder or an illustrative default. Nothing here
+# describes a real department, server or activity catalogue.
+
+# --- Database connection (only needed for "export"; the demo runs without it) ---
+# Values written as ${NAME} are read from environment variables at run time,
+# so that server names and credentials never need to be stored in this file.
+database:
+  driver: "${ARIA_DWH_ODBC_DRIVER}"        # e.g. "ODBC Driver 18 for SQL Server"
+  server: "${ARIA_DWH_SERVER}"             # host name of the ARIA data-warehouse server
+  database: "${ARIA_DWH_DATABASE}"         # name of the data-warehouse database
+  trusted_connection: true                 # Windows authentication; no password in config
+  read_only_intent: true                   # adds ApplicationIntent=ReadOnly
+  encrypt: true
+  query_timeout_seconds: 60
+
+# Optional second connection for sql/12_document_index_optional.sql (schema dbo).
+document_database:
+  enabled: false
+  driver: "${ARIA_DB_ODBC_DRIVER}"
+  server: "${ARIA_DB_SERVER}"
+  database: "${ARIA_DB_DATABASE}"
+  trusted_connection: true
+  read_only_intent: true
+  encrypt: true
+
+# --- Output -------------------------------------------------------------------
+output:
+  directory: "output"                      # ignored by git; store results encrypted (see README)
+  filename_pattern: "{patient_key}_downtime_record.pdf"
+  # Text printed in the page header and footer. Use a neutral label, not a site name.
+  record_label: "Downtime clinical record"
+  footer_label: "BCM downtime record"
+  # Patient photo in section 1: "placeholder" draws a neutral silhouette, "aria" reads the
+  # photo with sql/01c_patient_photo_optional.sql (if one exists), "none" omits the field.
+  photo: "placeholder"
+  photo_caption: "Photo placeholder"
+
+# --- Display conventions ------------------------------------------------------
+display:
+  date_format: "%d %b %Y"                  # e.g. 14 Sep 2026
+  datetime_format: "%d %b %Y %H:%M"
+  # Missing values are never shown as "No".
+  #   not_recorded   : no entry exists in the source for this item
+  #   not_documented : an entry exists, but the value itself is empty
+  not_recorded: "Not recorded"
+  not_documented: "Not documented"
+
+# --- Section 1: demographics ---------------------------------------------------
+demographics:
+  # A need for an interpreter is not a standard ARIA field. Map it to a status icon
+  # description (see status_flags) or leave the list empty to show "Not recorded".
+  interpreter_flag_icons: []               # e.g. ["<local icon: interpreter required>"]
+
+# --- Section 1: status flags ---------------------------------------------------
+# Each flag is shown in the order given. "icons" lists the local status-icon
+# descriptions (DimStatusIcon.StatusIconDescription) that set the flag.
+# kind controls the symbol: alert (!), info (i), unknown (?).
+status_flags:
+  - label: "Drug allergy"
+    source: "allergies"                    # derived from sql/07b_allergies.sql
+    kind: "alert"
+  - label: "Prior radiotherapy"
+    icons: ["<local icon: prior radiotherapy>"]
+    kind: "info"
+  - label: "Implant status"
+    icons: ["<local icon: pacemaker/ICD>", "<local icon: other implant>"]
+    kind: "alert"
+
+# --- Section 3: prescriptions --------------------------------------------------
+prescriptions:
+  # Used when ItemValueUnit is empty. ARIA commonly stores prescription doses in cGy.
+  dose_unit_fallback: "cGy"
+
+# --- Section 6: workflow milestones --------------------------------------------
+# Activity catalogues differ between departments, so milestones are matched with
+# regular expressions (case-insensitive) on activity name and, optionally, category.
+# "pick" selects the earliest or latest matching completed activity.
+workflow_milestones:
+  - milestone: "Initial consultation"
+    name_pattern: "<regex for your consultation activity>"
+    category_pattern: ""
+    pick: "earliest"
+  - milestone: "Planning"
+    name_pattern: "<regex for your planning CT activity>"
+    pick: "latest"
+  - milestone: "Plan review"
+    name_pattern: "<regex for your physician plan approval activity>"
+    pick: "latest"
+  - milestone: "Physics review"
+    name_pattern: "<regex for your physics plan check activity>"
+    pick: "latest"
+  - milestone: "Treatment start"
+    name_pattern: "<regex for your first treatment activity>"
+    pick: "earliest"
+
+# Appointment status values treated as completed or open.
+appointment_status:
+  completed: ["Completed", "Manually Completed"]
+  open: ["Open", "In Progress", "In Progress (Manually Set)"]
+
+# --- Section 8: upcoming appointments -------------------------------------------
+upcoming_appointments:
+  max_rows: 6
+
+# --- Section 9: completed treatment sessions ------------------------------------
+completed_treatments:
+  max_rows: 10
+
+# --- Section 10: questionnaires --------------------------------------------------
+questionnaires:
+  max_rows: 12
+  show_unanswered: true
+
+# --- Section 11: clinical journal -------------------------------------------------
+journal:
+  max_rows: 6
+  max_characters_per_entry: 600
+  include_superseded: true
+
+# --- Optional document appendix ----------------------------------------------------
+# Lists document metadata of selected types after the compact summary. No document
+# content or storage path is exported by this example.
+document_appendix:
+  enabled: false
+  document_types: []                       # e.g. ["<local type: discharge letter>"]
+  max_rows: 20

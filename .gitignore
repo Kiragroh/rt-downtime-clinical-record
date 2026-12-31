@@ -1,0 +1,30 @@
+# Real configurations and secrets
+config.yaml
+config.local.*
+*.env
+.env*
+!config.example.yaml
+
+# Generated records and exports (contain patient data when used with real systems)
+output/
+exports/
+*.pdf
+*.csv
+*.xlsx
+*.sqlite
+*.db
+!docs/*.png
+!docs/*.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Local leak-scan blocklist (site names)
+tools/blocklist.local.txt

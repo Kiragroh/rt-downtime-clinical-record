@@ -1,0 +1,43 @@
+# Configuration for the synthetic demo (python -m bcm_record demo).
+# Activity names and status-icon descriptions here belong to the fictional dataset in
+# fixtures/demo_rows.json. Replace them with your own catalogue in config.yaml.
+output:
+  record_label: "Patient record"
+  footer_label: "BCM implementation example"
+  filename_pattern: "{patient_key}_demo_record.pdf"
+  photo: "placeholder"
+  photo_caption: "Photo placeholder"
+display:
+  watermark: "SYNTHETIC - NOT FOR CLINICAL USE"
+status_flags:
+  - label: "Drug allergy"
+    source: "allergies"
+    kind: "alert"
+  - label: "Prior radiotherapy"
+    icons: ["DEMO icon: prior radiotherapy"]
+    question_pattern: "previous radiotherapy"
+    kind: "info"
+  - label: "Implant status"
+    icons: ["DEMO icon: implanted device"]
+    kind: "alert"
+workflow_milestones:
+  - milestone: "Initial consultation"
+    name_pattern: "^Consultation"
+    category_pattern: "Physician"
+    pick: "earliest"
+  - milestone: "Planning"
+    name_pattern: "^Planning CT"
+    pick: "latest"
+  - milestone: "Plan review"
+    name_pattern: "^Plan approval"
+    pick: "latest"
+  - milestone: "Physics review"
+    name_pattern: "physics check"
+    pick: "latest"
+  - milestone: "Treatment start"
+    name_pattern: "^Treatment fraction"
+    pick: "earliest"
+upcoming_appointments:
+  max_rows: 3
+completed_treatments:
+  max_rows: 8
