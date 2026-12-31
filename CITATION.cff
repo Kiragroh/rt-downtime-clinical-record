@@ -1,10 +1,12 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite the associated manuscript and this repository."
-title: "rt-downtime-clinical-record: illustrative read-only ARIA queries and FPDF renderer for a compact radiotherapy downtime record"
+message: "If you use this software, please cite it as below."
+title: "rt-downtime-clinical-record: illustrative read-only ARIA queries and PDF renderer for a compact radiotherapy downtime record"
 type: software
-license: MIT
-version: 0.1.0
-date-released: 2027-01-01
 authors:
-  - name: "The authors of 'Radiotherapy continuity during system downtime: A practical first aid kit for departmental preparedness'"
+  - family-names: "Grohmann"
+    given-names: "Maximilian"
+    orcid: "https://orcid.org/0000-0002-6909-811X"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-31"
 repository-code: "https://github.com/Kiragroh/rt-downtime-clinical-record"

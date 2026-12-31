@@ -66,6 +66,7 @@ class RecordBuilder:
         self.rows = rows
         self.snapshot = snapshot
         self.L = Labels(config["display"])
+        self.cut: dict[str, str] = {}
 
     # ---- formatting helpers -------------------------------------------------
     def d(self, value: Any, missing: str | None = None) -> str:
@@ -146,7 +147,7 @@ class RecordBuilder:
         for flag in self.cfg.get("status_flags", []):
             label, kind = flag["label"], flag.get("kind", "info")
             if flag.get("source") == "allergies":
-                out.append(self._allergy_flag(label, kind))
+                out.append(self._allergy_flag(label, kind, flag.get("type_pattern")))
                 continue
             hits = self._icon_rows(flag.get("icons", []))
             if hits:
@@ -177,9 +178,17 @@ class RecordBuilder:
                 return q
         return None
 
-    def _allergy_flag(self, label: str, kind: str) -> list:
+    def _allergy_flag(self, label: str, kind: str, type_pattern: str | None = None) -> list:
         rows = self.rows.get("allergies", [])
-        real = [r for r in rows if not is_empty(r.get("AllergyDescription"))]
+        listed = [r for r in rows if not is_empty(r.get("AllergyDescription"))]
+        real = listed
+        if type_pattern:
+            # Entries without a type are kept, so that an untyped allergy is never hidden.
+            real = [r for r in listed if is_empty(r.get("AllergyTypeDesc"))
+                    or re.search(type_pattern, str(r["AllergyTypeDesc"]), re.I)]
+            if listed and not real:
+                return [label, status(self.L.not_recorded, "unknown"), "Other allergy recorded, see section 7",
+                        self.L.not_recorded]
         if real:
             detail = "; ".join(
                 x for r in real for x in [r["AllergyDescription"].strip()
@@ -196,24 +205,38 @@ class RecordBuilder:
                   self.d(r.get("DxDate"), self.L.not_documented)] for r in rows]
         if not rows:
             return [[self.L.not_recorded, "", "", ""]], None
-        r = rows[0]
-        tnm = " ".join(x.strip() for x in (r.get("TStage"), r.get("NStage"), r.get("MStage")) if not is_empty(x))
-        histology = r.get("PathologyComments") if not is_empty(r.get("PathologyComments")) else r.get("HistologyCode")
-        note = f"Stage: {tnm or self.L.not_documented}  |  Histology: {histology.strip() if not is_empty(histology) else self.L.not_documented}"
-        if not is_empty(r.get("Comments")):
-            note += f"\n{r['Comments'].strip()}"
-        return table, note
+        notes = []
+        for r in rows:
+            tnm = " ".join(x.strip() for x in (r.get("TStage"), r.get("NStage"), r.get("MStage")) if not is_empty(x))
+            histology = r.get("PathologyComments") if not is_empty(r.get("PathologyComments")) else r.get("HistologyCode")
+            line = f"{self.field(r, 'DiagnosisCode')}: " if len(rows) > 1 else ""
+            line += (f"Stage: {tnm or self.L.not_documented}  |  Histology: "
+                     f"{str(histology).strip() if not is_empty(histology) else self.L.not_documented}")
+            if not is_empty(r.get("Comments")):
+                line += f"\n{r['Comments'].strip()}"
+            notes.append(line)
+        return table, "\n".join(notes)
 
     # ---- section 3 ----------------------------------------------------------
-    def _gy(self, value: Any, unit: Any) -> float | None:
+    def dose_text(self, value: Any, unit: Any) -> str:
+        """Dose in Gy. A unit is never guessed: without one, the raw value is shown as such."""
         if is_empty(value):
-            return None
-        try:
-            v = float(str(value).replace(",", ".").replace("Gy", "").replace("cGy", "").strip())
-        except ValueError:
-            return None
-        u = (str(unit).strip() if not is_empty(unit) else self.cfg["prescriptions"]["dose_unit_fallback"]).lower()
-        return v / 100.0 if u == "cgy" else v
+            return self.L.not_documented
+        raw = str(value).strip()
+        m = re.fullmatch(r"([0-9]+(?:[.,][0-9]+)?)\s*(cGy|Gy)?", raw, re.I)
+        if not m:
+            return f"{raw} (not interpreted)"
+        number_ = float(m.group(1).replace(",", "."))
+        in_value = (m.group(2) or "").lower()
+        in_field = "" if is_empty(unit) else str(unit).strip().lower()
+        if in_value and in_field and in_value != in_field:
+            return f"{raw} (conflicting unit: {unit})"
+        u = in_value or in_field or str(self.cfg["prescriptions"].get("dose_unit_fallback") or "").lower()
+        if u == "gy":
+            return f"{number(number_)} Gy"
+        if u == "cgy":
+            return f"{number(number_ / 100.0)} Gy"
+        return f"{raw} (unit {self.L.not_documented.lower()})"
 
     def prescriptions(self) -> list[list]:
         groups: dict[tuple, dict] = {}
@@ -221,18 +244,17 @@ class RecordBuilder:
             key = (r.get("CourseId"), r.get("DimPrescriptionID"), r.get("AnatomyName"))
             g = groups.setdefault(key, {"row": r, "total": None, "fraction": None})
             if r.get("ItemType") == "TOTAL DOSE":
-                g["total"] = self._gy(r.get("ItemValue"), r.get("ItemValueUnit"))
+                g["total"] = self.dose_text(r.get("ItemValue"), r.get("ItemValueUnit"))
             elif r.get("ItemType") == "DOSE PER FRACTION":
-                g["fraction"] = self._gy(r.get("ItemValue"), r.get("ItemValueUnit"))
+                g["fraction"] = self.dose_text(r.get("ItemValue"), r.get("ItemValueUnit"))
         out = []
         for g in groups.values():
             r = g["row"]
             fx = r.get("NumberOfFractions")
-            total = f"{number(g['total'])} Gy" if g["total"] is not None else self.L.not_documented
-            per = f"{number(g['fraction'])} Gy per fraction" if g["fraction"] is not None else ""
+            total = g["total"] or self.L.not_documented
+            per = f"{g['fraction'] or self.L.not_documented} per fraction"
             dose = f"{total} / {fx} fractions" if not is_empty(fx) else total
-            if per:
-                dose += "\n" + per
+            dose += "\n" + per
             approved = str(r.get("Status") or "").strip() or self.L.not_documented
             approval = f"{approved}\n{self.d(r.get('ApprovedOn'), '')}".rstrip()
             if not is_empty(r.get("ApprovedBy")):
@@ -252,15 +274,16 @@ class RecordBuilder:
             delivered = r.get("PrimaryRefPointDelivered")
             n_plan, n_done, n_rem = r.get("NoFractionsPlanned"), r.get("NoFractionsTreated"), r.get("NoFractionsRemaining")
             cp = f"{self.field(r, 'CourseId')} / {self.field(r, 'PlanSetupId')}"
-            dose = (f"{number(float(delivered or 0))} / {number(float(planned))} Gy"
-                    if not is_empty(planned) else self.L.not_documented)
-            table.append([cp, self.field(r, "PrimaryRefPointId"), f"{n_done} / {n_plan}", dose,
+            shown = [self.L.not_documented if is_empty(x) else f"{number(float(x))} Gy" for x in (delivered, planned)]
+            fractions = [self.L.not_documented if is_empty(x) else str(x) for x in (n_done, n_plan)]
+            table.append([cp, self.field(r, "PrimaryRefPointId"), " / ".join(fractions), " / ".join(shown),
                           f"{self.d(r.get('FirstDayOfTreatment'))}\n{self.d(r.get('LastDayOfTreatment'))}"])
             if not is_empty(planned) and n_plan:
                 per_fraction[r.get("PlanSetupId")] = float(planned) / float(n_plan)
-                remaining_dose = float(planned) - float(delivered or 0)
-                notes.append(f"{cp}: remaining {n_rem} fractions / {number(remaining_dose)} Gy. "
-                             f"Unit: {self.field(r, 'MachineId')}.")
+            rem_fx = self.L.not_documented.lower() if is_empty(n_rem) else f"{n_rem} fractions"
+            rem_dose = (self.L.not_documented.lower() if is_empty(planned) or is_empty(delivered)
+                        else f"{number(float(planned) - float(delivered))} Gy")
+            notes.append(f"{cp}: remaining {rem_fx} / {rem_dose}. Treatment unit: {self.field(r, 'MachineId')}.")
             setup.append([cp, self.field(r, "SetupNote")])
         note = "Delivered / planned values at the primary reference point. " + " ".join(notes)
         if not table:
@@ -324,12 +347,20 @@ class RecordBuilder:
         out.append(["Social history", social, "Patient record"])
         tox = self.rows.get("toxicity", [])
         if tox:
-            for t in tox[:3]:
+            for t in self._limit("toxicity", tox, 3):
                 out.append(["Toxicity", f"{self.field(t, 'ToxicityAssessmentType')} {self.field(t, 'ToxicityComponentName')}, "
                                         f"grade {self.field(t, 'ToxicityGrade')}", self.d(t.get("AssessmentDateTime"))])
         else:
             out.append(["Toxicity", self.L.not_recorded, ""])
         return out
+
+    def _limit(self, section: str, rows: list, limit: int) -> list:
+        if len(rows) > limit:
+            self.cut[section] = f"Shortened: {limit} of {len(rows)} entries shown."
+        return rows[:limit]
+
+    def _cut_note(self, section: str, note: str | None = None) -> str | None:
+        return " ".join(x for x in (note, self.cut.get(section)) if x) or None
 
     # ---- sections 8 and 9 ---------------------------------------------------
     def upcoming(self) -> list[list]:
@@ -341,14 +372,14 @@ class RecordBuilder:
         rows.sort(key=lambda a: to_datetime(a.get("AppointmentDateTime")) or to_datetime(a.get("DerivedAppointmentTaskDate")))
         out = [[self.dt(a.get("AppointmentDateTime") or a.get("DerivedAppointmentTaskDate")), self.field(a, "ActivityName"),
                 f"{self.field(a, 'Staff')} / {self.field(a, 'Location')}", status("Scheduled", "scheduled")]
-               for a in rows[: self.cfg["upcoming_appointments"]["max_rows"]]]
+               for a in self._limit("upcoming", rows, self.cfg["upcoming_appointments"]["max_rows"])]
         return out or [[self.L.not_recorded, "", "", ""]]
 
     def completed(self, per_fraction: dict) -> list[list]:
         recs = sorted(self.rows.get("treatment_records", []),
                       key=lambda r: (to_datetime(r.get("TreatmentDate")) or datetime.min), reverse=True)
         out = []
-        for r in recs[: self.cfg["completed_treatments"]["max_rows"]]:
+        for r in self._limit("completed", recs, self.cfg["completed_treatments"]["max_rows"]):
             plan, fx = r.get("PlanSetupId"), r.get("FractionNumber")
             dpf = per_fraction.get(plan)
             dose = f"{number(dpf)} Gy" if dpf is not None else self.L.not_documented
@@ -367,7 +398,7 @@ class RecordBuilder:
             out.append([f"{self.field(q, 'QuestionnaireTitle')}\n{self.d(q.get('QuestionnaireDateTime'))}",
                         self.field(q, "UserName"), self.field(q, "QuestionText"),
                         str(q["PatientResponse"]).strip() if answered else self.L.not_documented])
-        return out[: self.cfg["questionnaires"]["max_rows"]] or [[self.L.not_recorded, "", "", ""]]
+        return self._limit("questionnaires", out, self.cfg["questionnaires"]["max_rows"]) or [[self.L.not_recorded, "", "", ""]]
 
     def journal(self) -> tuple[list, list]:
         limit = self.cfg["journal"]["max_characters_per_entry"]
@@ -381,7 +412,8 @@ class RecordBuilder:
                    status(f"{state}\n{self.field(j, 'Author')}", "done" if state == "Signed" else "info"), text]
             (current if str(j.get("JournalValidEntryIndicator", "Y")).upper() == "Y" else old).append(row)
         n = self.cfg["journal"]["max_rows"]
-        return current[:n] or [[self.L.not_recorded, "", ""]], old[:n]
+        return (self._limit("journal", current, n) or [[self.L.not_recorded, "", ""]],
+                self._limit("superseded", old, n))
 
     # ---- assembly -----------------------------------------------------------
     def build(self) -> dict:
@@ -410,24 +442,25 @@ class RecordBuilder:
             {"title": "6  Workflow milestones", "columns": ["Milestone", "Activity", "Date", "Staff", "Status"],
              "widths": [34, 55, 29, 35, 33], "rows": self.milestones()},
             {"title": "7  Additional information", "columns": ["Record", "Value", "Date / source"],
-             "widths": [37, 111, 38], "rows": self.additional()},
+             "widths": [37, 111, 38], "rows": self.additional(), "note": self._cut_note("toxicity")},
             {"title": "8  Upcoming appointments", "columns": ["Date / time", "Activity", "Staff / location", "Status"],
-             "widths": [43, 45, 65, 33], "rows": self.upcoming()},
+             "widths": [43, 45, 65, 33], "rows": self.upcoming(), "note": self._cut_note("upcoming")},
             {"title": "9  Completed treatment sessions", "columns": ["Date", "Fraction / plan", "Dose", "Cumulative dose", "Status"],
              "widths": [33, 45, 27, 44, 37], "rows": self.completed(per_fraction),
-             "note": "Dose per fraction is the nominal planned value (planned dose / planned fractions)."},
+             "note": self._cut_note("completed", "Nominal values: planned dose / planned fractions, multiplied by the "
+                                                 "fraction number. Delivered dose: see section 4.")},
         ]
         page3 = [
             {"title": "10  Questionnaires", "columns": ["Form / date", "User", "Question", "Recorded answer"],
-             "widths": [48, 32, 52, 54], "rows": self.questionnaires()},
+             "widths": [48, 32, 52, 54], "rows": self.questionnaires(), "note": self._cut_note("questionnaires")},
             {"title": "11  Clinical journal", "columns": ["Type / date", "Status / user", "Entry"],
-             "widths": [37, 36, 113], "rows": journal_rows},
+             "widths": [37, 36, 113], "rows": journal_rows, "note": self._cut_note("journal")},
         ]
         if self.cfg["journal"]["include_superseded"]:
             if superseded:
                 page3.append({"title": "Superseded journal versions", "sub": True,
                               "columns": ["Type / date", "Status / user", "Entry"], "widths": [37, 36, 113],
-                              "rows": superseded})
+                              "rows": superseded, "note": self._cut_note("superseded")})
             else:
                 page3.append({"title": "Superseded journal versions", "sub": True,
                               "note": "No superseded entries in the source data."})
@@ -440,9 +473,9 @@ class RecordBuilder:
                              "widths": [50, 66, 35, 35],
                              "rows": [[self.field(r, "DocumentType"), self.field(r, "TemplateName"),
                                        self.d(r.get("DocumentDate")), self.d(r.get("ApprovalDate"))]
-                                      for r in docs[: self.cfg["document_appendix"]["max_rows"]]]
+                                      for r in self._limit("documents", docs, self.cfg["document_appendix"]["max_rows"])]
                              or [[self.L.not_recorded, "", "", ""]],
-                             "note": "Metadata only. Document content and storage locations are not exported."})
+                             "note": self._cut_note("documents", "Metadata only. Document content and storage locations are not exported.")})
         return {
             "header": {"name": name or self.L.not_documented, "patient_id": str(p.get("PatientId")),
                        "snapshot": self.snapshot.strftime(self.L.datetime_format)},

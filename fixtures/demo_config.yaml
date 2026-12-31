@@ -12,6 +12,7 @@ display:
 status_flags:
   - label: "Drug allergy"
     source: "allergies"
+    type_pattern: "drug"
     kind: "alert"
   - label: "Prior radiotherapy"
     icons: ["DEMO icon: prior radiotherapy"]

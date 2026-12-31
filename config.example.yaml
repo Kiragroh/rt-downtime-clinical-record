@@ -61,6 +61,7 @@ demographics:
 status_flags:
   - label: "Drug allergy"
     source: "allergies"                    # derived from sql/07b_allergies.sql
+    type_pattern: "drug|medication"        # regex on AllergyTypeDesc; adapt to your language
     kind: "alert"
   - label: "Prior radiotherapy"
     icons: ["<local icon: prior radiotherapy>"]
@@ -71,8 +72,9 @@ status_flags:
 
 # --- Section 3: prescriptions --------------------------------------------------
 prescriptions:
-  # Used when ItemValueUnit is empty. ARIA commonly stores prescription doses in cGy.
-  dose_unit_fallback: "cGy"
+  # Unit to assume when a dose has none. Keep empty: the record then shows the raw value
+  # with "unit not documented". Set "Gy" or "cGy" only after verifying your database.
+  dose_unit_fallback: ""
 
 # --- Section 6: workflow milestones --------------------------------------------
 # Activity catalogues differ between departments, so milestones are matched with

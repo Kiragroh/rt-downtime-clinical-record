@@ -32,7 +32,7 @@ DEFAULTS: dict[str, Any] = {
     },
     "demographics": {"interpreter_flag_icons": []},
     "status_flags": [],
-    "prescriptions": {"dose_unit_fallback": "cGy"},
+    "prescriptions": {"dose_unit_fallback": ""},
     "workflow_milestones": [],
     "appointment_status": {
         "completed": ["Completed", "Manually Completed"],

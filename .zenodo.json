@@ -1,0 +1,24 @@
+{
+  "upload_type": "software",
+  "title": "rt-downtime-clinical-record: illustrative read-only ARIA queries and PDF renderer for a compact radiotherapy downtime record",
+  "version": "1.0.0",
+  "license": "MIT",
+  "access_right": "open",
+  "creators": [
+    {
+      "name": "Grohmann, Maximilian",
+      "orcid": "0000-0002-6909-811X"
+    }
+  ],
+  "description": "Illustrative, read-only SQL queries for the ARIA data warehouse and an FPDF renderer that produce a compact three-page clinical record for radiotherapy system downtime. A synthetic demonstration dataset runs without database access. Companion code to Supplement 2 of the manuscript 'Radiotherapy continuity during system downtime: A practical first aid kit for departmental preparedness'. Column names were checked against one data-warehouse schema export; the published queries have not been executed against a clinical database. Not a medical device; not for clinical use without local validation.",
+  "keywords": [
+    "radiotherapy",
+    "business continuity",
+    "system downtime",
+    "cybersecurity",
+    "oncology information system",
+    "SQL",
+    "PDF"
+  ],
+  "language": "eng"
+}

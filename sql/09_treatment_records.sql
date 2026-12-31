@@ -7,10 +7,10 @@
 SELECT
     CAST(fth.TreatmentRecordDateTime AS DATE) AS TreatmentDate,
     pl.PlanSetupId,
-    MAX(fth.FractionNumber)                   AS FractionNumber
+    fth.FractionNumber
 FROM DWH.FactTreatmentHistory fth
 JOIN DWH.DimPlan pl ON pl.DimPlanID = fth.DimPlanID
 WHERE fth.DimPatientID = ?
   AND fth.FractionNumber IS NOT NULL
-GROUP BY CAST(fth.TreatmentRecordDateTime AS DATE), pl.PlanSetupId
-ORDER BY TreatmentDate DESC;
+GROUP BY CAST(fth.TreatmentRecordDateTime AS DATE), pl.PlanSetupId, fth.FractionNumber
+ORDER BY TreatmentDate DESC, fth.FractionNumber DESC;

@@ -4,7 +4,8 @@
 -- Notes   : * One row per prescription item of a target (AnatomyRole = 2). The renderer
 --             combines TOTAL DOSE and DOSE PER FRACTION per prescription and target.
 --           * ItemValue units differ between sites (cGy or Gy); the renderer normalises
---             values using ItemValueUnit and config: dose_unit_fallback.
+--             values using the unit in ItemValue or ItemValueUnit. A missing unit is reported,
+--             not guessed, unless config: dose_unit_fallback is set.
 --           * Retired and erroneous prescriptions are excluded.
 --           * This is a simplified example. Isodose-based and multi-level prescriptions
 --             may need additional local logic.

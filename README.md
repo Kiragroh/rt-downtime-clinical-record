@@ -74,7 +74,7 @@ The demo writes `output/DEMO-BCM-001_demo_record.pdf`, three pages, all data syn
    PYTHONPATH=src python -m bcm_record export --config config.yaml --patient-id <PATIENT_ID>
    ```
 
-The queries reflect one ARIA data-warehouse version. Before use, check table and column names against your installation (for example with `INFORMATION_SCHEMA.COLUMNS`), as well as language suffixes such as `ENU`/`DEU` and dose units (cGy or Gy).
+Column names were checked against the schema export of one ARIA data-warehouse version. The published queries themselves have not been executed against a clinical database. Before use, check table and column names against your installation (for example with `INFORMATION_SCHEMA.COLUMNS`), as well as language suffixes such as `ENU`/`DEU` and dose units (cGy or Gy).
 
 ## Configuration mapping
 
@@ -85,7 +85,7 @@ The queries reflect one ARIA data-warehouse version. Before use, check table and
 | `status_flags` | Flag label, local status-icon descriptions, optional questionnaire pattern, symbol |
 | `demographics.interpreter_flag_icons` | Status icons that indicate an interpreter need |
 | `output.photo`, `output.photo_caption` | Photo field in section 1: placeholder (default), photo from ARIA, or none |
-| `prescriptions.dose_unit_fallback` | Unit used when a dose unit is missing |
+| `prescriptions.dose_unit_fallback` | Empty by default: a missing dose unit is reported, not guessed |
 | `workflow_milestones` | Regular expressions for activity name and category, earliest or latest match |
 | `appointment_status` | Status values treated as completed or open |
 | `journal`, `questionnaires`, `upcoming_appointments`, `completed_treatments` | Row limits and truncation |
