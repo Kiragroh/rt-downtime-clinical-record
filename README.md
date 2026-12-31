@@ -2,6 +2,8 @@
 
 # rt-downtime-clinical-record
 
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25833583-1682D4)](https://doi.org/10.5281/zenodo.25833583)
+
 Illustrative read-only SQL queries for the ARIA data warehouse and an FPDF renderer that produce a compact, patient-level clinical record for radiotherapy downtime. The record has the 11 sections of Supplement 2 of the manuscript *Radiotherapy continuity during system downtime: A practical first aid kit for departmental preparedness*. The repository corresponds to checklist item 1.2 (mini clinical record) in Supplement 1.
 
 > **Illustrative example for ARIA.** Schema, table and column names may vary across software versions and must be validated locally. This is consistent with the manuscript's recommendation that vendors provide version-stable standard exports. The code is not a medical device and must not be used clinically without local validation (see [DISCLAIMER.md](DISCLAIMER.md)).
@@ -115,7 +117,9 @@ docs/                example page image
 
 ## Citation
 
-If you use or adapt this code, please cite the manuscript (citation to be added after publication) and this repository (see `CITATION.cff`).
+If you use or adapt this code, please cite the manuscript (citation to be added after publication) and the archived software:
+
+> Grohmann M. rt-downtime-clinical-record: illustrative read-only ARIA queries and PDF renderer for a compact radiotherapy downtime record (version 1.0.0). Zenodo; 2026. https://doi.org/10.5281/zenodo.25833583
 
 ## License
 
